@@ -164,3 +164,7 @@ En una instalación nueva, `pip install -r requirements.txt` instaló pandas 3.1
 - mlflow 2.x no arranca con SQLAlchemy 2.1 (`ImportError: FallbackAsyncAdaptedQueuePool`). Solución: `sqlalchemy>=2.0,<2.1`.
 
 Quedó en el commit `c50dc68`.
+
+---
+
+**Versión entregada:** rama `mejora/datalake-event-time`, commit `1afb37e` (base `a2ca335`).
