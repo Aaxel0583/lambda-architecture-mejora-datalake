@@ -1,0 +1,17 @@
+$ python streaming/raw_to_datalake.py & sleep 8; kill -TERM $!   # apagado ordenado (como main_launcher.terminate())
+[DATA LAKE] Iniciando ingesta persistente desde localhost:9092...
+Guardando datos en el Master Dataset (/tmp/val/term/data/datalake) | lote=500 | intervalo=1.0s | partición por fecha del evento
+[DATA LAKE] 10000 lecturas escritas y confirmadas (0 sin timestamp válido)
+[DATA LAKE] 20064 lecturas escritas y confirmadas (0 sin timestamp válido)
+[DATA LAKE] 30000 lecturas escritas y confirmadas (0 sin timestamp válido)
+
+[DATA LAKE] Deteniendo ingesta...
+[DATA LAKE] Total escrito: 30000 lecturas.
+$ cat data/datalake/*/raw_ecg.jsonl | wc -l
+30000
+$ kafka-consumer-groups --describe --group term-test
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG
+term-test       ecg_crash       0         30000           30000           0
+$ ./tools/medir_ingesta.sh 49000   # releer ecg_raw desde el inicio con un grupo nuevo
+ORIGINAL (open/close por mensaje, partición por hora de recepción): 49000 lecturas en 4.486830744s -> 10920 lecturas/s
+MEJORA (micro-lote + fsync + commit manual, partición por evento): 49000 lecturas en 4.093656957s -> 11969 lecturas/s

@@ -1,0 +1,11 @@
+$ ./tools/prueba_caidas.sh   # 30,000 lecturas en ecg_crash, 3 caídas con kill -9 y reinicio final
+== ORIGINAL
+  kill -9 #1 con 8862 líneas en disco
+  kill -9 #2 con 17542 líneas en disco
+  kill -9 #3 con 22442 líneas en disco
+ORIGINAL: líneas=52442 únicas=30000 perdidas=0 duplicadas=22442 particiones={'2026-12-11': 52442}
+== MEJORA
+  kill -9 #1 con 10000 líneas en disco
+  kill -9 #2 con 19500 líneas en disco
+  kill -9 #3 con 24000 líneas en disco
+MEJORA: líneas=30000 únicas=30000 perdidas=0 duplicadas=0 particiones={'2026-12-11': 500, '2026-12-12': 29500}

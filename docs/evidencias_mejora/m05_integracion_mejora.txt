@@ -1,0 +1,26 @@
+$ python streaming/raw_to_datalake.py   # versión mejorada, mismo group-id datalake-group
+[DATA LAKE] Iniciando ingesta persistente desde localhost:9092...
+Guardando datos en el Master Dataset (data/datalake) | lote=500 | intervalo=1.0s | partición por fecha del evento
+$ python tools/reproducir_evento_tardio.py --fecha 2026-12-10 --n 1000 --paciente PACIENTE-REPRO2
+Publicadas 1000 lecturas de PACIENTE-REPRO2: 2026-12-10T23:59:55 -> 2026-12-11T00:00:04.990000
+$ for f in data/datalake/*/raw_ecg.jsonl; do echo "$f $(grep -c PACIENTE-REPRO2 $f)"; done
+data/datalake/2026-12-10/raw_ecg.jsonl 500
+data/datalake/2026-12-11/raw_ecg.jsonl 500
+$ python -c "from batch_daily_processor import run_batch_processor as r; r(\"2026-12-10\")"
+Iniciando Capa Batch para el día: 2026-12-10...
+Leyendo datos crudos del Data Lake...
+Procesando 500 registros...
+Guardando resultados agregados en PostgreSQL...
+Capa Batch finalizada con éxito. Datos listos para Serving.
+$ psql -c "SELECT fecha, patient_id, total_muestras FROM vitals_daily_batch ORDER BY 1,2"
+   fecha    |   patient_id    | total_muestras 
+------------+-----------------+----------------
+ 2026-12-10 | PACIENTE-REPRO2 |            500
+ 2026-12-11 | PACIENTE-100    |          62937
+ 2026-12-11 | PACIENTE-REPRO  |           1000
+(3 rows)
+
+$ kafka-consumer-groups --describe --group datalake-group
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG            
+datalake-group  ecg_raw         0          67530           67568           38             

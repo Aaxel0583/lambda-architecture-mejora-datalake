@@ -1,0 +1,28 @@
+$ python -m pytest tests -v
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- venv/bin/python
+rootdir: lambda-architecture
+plugins: anyio-4.16.0
+collecting ... collected 19 items
+
+tests/test_raw_to_datalake.py::test_particion_usa_fecha_del_evento PASSED [  5%]
+tests/test_raw_to_datalake.py::test_particion_respaldo_si_falta_timestamp PASSED [ 10%]
+tests/test_raw_to_datalake.py::test_particion_respaldo_si_timestamp_invalido[] PASSED [ 15%]
+tests/test_raw_to_datalake.py::test_particion_respaldo_si_timestamp_invalido[no-es-fecha] PASSED [ 21%]
+tests/test_raw_to_datalake.py::test_particion_respaldo_si_timestamp_invalido[2026-13-45T00:00:00] PASSED [ 26%]
+tests/test_raw_to_datalake.py::test_particion_respaldo_si_timestamp_invalido[12345] PASSED [ 31%]
+tests/test_raw_to_datalake.py::test_particion_respaldo_si_timestamp_invalido[None] PASSED [ 36%]
+tests/test_raw_to_datalake.py::test_lecturas_que_cruzan_medianoche_quedan_en_su_dia PASSED [ 42%]
+tests/test_raw_to_datalake.py::test_rezago_de_un_dia_no_contamina_el_dia_actual PASSED [ 47%]
+tests/test_raw_to_datalake.py::test_se_conserva_el_contenido_y_el_orden PASSED [ 52%]
+tests/test_raw_to_datalake.py::test_append_only_no_sobrescribe PASSED    [ 57%]
+tests/test_raw_to_datalake.py::test_no_hace_commit_antes_de_llenar_el_lote PASSED [ 63%]
+tests/test_raw_to_datalake.py::test_flush_y_commit_al_llenar_el_lote PASSED [ 68%]
+tests/test_raw_to_datalake.py::test_flush_por_tiempo_con_poco_trafico PASSED [ 73%]
+tests/test_raw_to_datalake.py::test_sin_pendientes_no_hace_commit PASSED [ 78%]
+tests/test_raw_to_datalake.py::test_si_falla_la_escritura_no_se_confirma_el_offset PASSED [ 84%]
+tests/test_raw_to_datalake.py::test_cuenta_lecturas_sin_timestamp PASSED [ 89%]
+tests/test_raw_to_datalake.py::test_batch_lee_la_particion_del_evento PASSED [ 94%]
+tests/test_raw_to_datalake.py::test_sigterm_se_trata_como_ctrl_c PASSED  [100%]
+
+============================== 19 passed in 0.34s ==============================

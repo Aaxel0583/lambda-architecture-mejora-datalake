@@ -1,0 +1,23 @@
+$ python tools/reproducir_evento_tardio.py --fecha 2026-12-10 --n 1000 --paciente PACIENTE-REPRO
+Publicadas 1000 lecturas de PACIENTE-REPRO: 2026-12-10T23:59:55 -> 2026-12-11T00:00:04.990000
+$ ls data/datalake
+2026-12-11
+$ grep PACIENTE-REPRO data/datalake/2026-12-11/raw_ecg.jsonl | awk -F"\"timestamp\": \"" "{print substr($2,1,10)}" | sort | uniq -c   # fecha del evento
+    500 2026-12-10
+    500 2026-12-11
+$ python -c "from batch.batch_daily_processor import run_batch_processor as r; r(\"2026-12-10\")"
+Iniciando Capa Batch para el día: 2026-12-10...
+No hay datos en el Data Lake para la fecha 2026-12-10
+$ python -c "...; r(\"2026-12-11\")"
+Iniciando Capa Batch para el día: 2026-12-11...
+Leyendo datos crudos del Data Lake...
+Procesando 40841 registros...
+Guardando resultados agregados en PostgreSQL...
+Capa Batch finalizada con éxito. Datos listos para Serving.
+$ psql -c "SELECT fecha, patient_id, total_muestras FROM vitals_daily_batch ORDER BY 1,2"
+   fecha    |   patient_id   | total_muestras 
+------------+----------------+----------------
+ 2026-12-11 | PACIENTE-100   |          39841
+ 2026-12-11 | PACIENTE-REPRO |           1000
+(2 rows)
+
