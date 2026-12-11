@@ -26,13 +26,14 @@ consumer = KafkaConsumer(
     bootstrap_servers=[KAFKA_BROKER],
     value_deserializer=lambda m: json.loads(m.decode('utf-8')),
     auto_offset_reset='earliest',  # <--- CRÍTICO: Nunca pierde eventos
-    enable_auto_commit=True,
-    group_id='datalake-group'      # Recuerda el progreso de lectura
+    enable_auto_commit=False,      # El offset se confirma DESPUÉS de escribir el lote
+    group_id=GROUP_ID,             # 'datalake-group' por defecto (DATALAKE_GROUP_ID)
+    max_poll_records=BATCH_SIZE,
 )
 ```
 
 ### ¿Por qué `auto_offset_reset='earliest'`?
-A diferencia de la Speed Layer (que solo atiende el presente con `'latest'`), la Batch Ingest debe garantizar que ningún latido transmitido por los sensores se quede sin archivar. Si el script de Data Lake se detiene por mantenimiento o fallas de red durante 3 horas, al reiniciar **descarga todos los mensajes pendientes desde donde se quedó** y los escribe en el archivo correspondiente.
+A diferencia de la Speed Layer (que solo atiende el presente con `'latest'`), la Batch Ingest debe garantizar que ningún latido transmitido por los sensores se quede sin archivar. Si el script de Data Lake se detiene por mantenimiento o fallas de red durante 3 horas, al reiniciar **descarga todos los mensajes pendientes desde el último offset confirmado** y los escribe en la partición del día en que ocurrieron.
 
 ### Particionado Cronológico Diario:
 El Data Lake organiza el almacenamiento en particiones jerárquicas por fecha:
@@ -48,8 +49,25 @@ data/
         └── raw_ecg.jsonl
 ```
 
-- Cada día nuevo genera automáticamente su propia carpeta (`os.path.join(DATALAKE_BASE, today_str)`).
-- Esto permite al procesador por lotes leer exactamente los días solicitados sin escanear el almacenamiento completo (*partition pruning*).
+- La carpeta se elige con la **fecha del evento** (`timestamp` que pone el sensor), no con la hora en que el ingestor recibe el mensaje. Una lectura de las 23:59:59 que llega después de la medianoche, o un rezago que se procesa al día siguiente, queda en el día al que pertenece.
+- Si una lectura no trae un `timestamp` ISO válido, se guarda en la carpeta de la fecha de recepción y se contabiliza como respaldo (no se descarta).
+- Esto permite al procesador por lotes leer exactamente los días solicitados sin escanear el almacenamiento completo (*partition pruning*), y que el resumen de cada día tenga todas sus muestras.
+
+### Micro-lotes y confirmación después de escribir (at-least-once)
+
+| Variable de entorno | Valor por defecto | Uso |
+| :--- | :--- | :--- |
+| `DATALAKE_PATH` | `data/datalake` | Raíz del lago (la misma que lee `batch_daily_processor.py`) |
+| `DATALAKE_GROUP_ID` | `datalake-group` | Grupo de consumidores de Kafka |
+| `DATALAKE_BATCH_SIZE` | `500` | Lecturas por micro-lote |
+| `DATALAKE_FLUSH_INTERVAL_S` | `1.0` | Tiempo máximo que una lectura espera en memoria |
+
+1. `consumer.poll()` entrega hasta `DATALAKE_BATCH_SIZE` mensajes.
+2. Se agrupan por partición y se escriben con un solo `open` por archivo, seguido de `flush` y `fsync`.
+3. Solo después se llama a `consumer.commit()`. Si el proceso muere antes, Kafka vuelve a entregar ese lote: no se pierde ninguna lectura y, como máximo, se repite un micro-lote.
+4. Con `Ctrl+C` o `SIGTERM` (como hace `main_launcher.py` al detener el módulo) se escribe y confirma lo pendiente antes de salir.
+
+Pruebas: `python -m pytest tests -v` (sin Kafka). Con la infraestructura activa: `tools/reproducir_evento_tardio.py`, `tools/prueba_caidas.sh` y `tools/medir_ingesta.sh`.
 
 ---
 
