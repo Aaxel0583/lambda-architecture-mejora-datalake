@@ -267,4 +267,4 @@ sequenceDiagram
 
 ---
 
-**Versión entregada:** rama `mejora/datalake-event-time`, commit `a571f5c` (base `a2ca335`).
+**Versión entregada:** rama `mejora/datalake-event-time`, commit `175f610` (base `a2ca335`).
