@@ -45,7 +45,7 @@ RESET = "\033[0m"
 
 def print_header():
     print(f"\n{CYAN}{BOLD}{'=' * 65}")
-    print(" 🏥 MEDICAL IoT: RESET DEL ENTORNO DE DATOS A CERO")
+    print(" MEDICAL IoT: RESET DEL ENTORNO DE DATOS A CERO")
     print(f"{'=' * 65}{RESET}\n")
 
 def clean_datalake():
@@ -56,13 +56,13 @@ def clean_datalake():
 
     # Verificación de seguridad
     if not raw_dir.exists():
-        print(f"  {YELLOW}⚠️  Aviso: {raw_dir} no existe. Verifica la fuente MIT-BIH.{RESET}")
+        print(f"  {YELLOW}Aviso: {raw_dir} no existe. Verifica la fuente MIT-BIH.{RESET}")
     else:
-        print(f"  {GREEN}🔒 Protección activa: Dataset clínico original en '{raw_dir.relative_to(BASE_DIR)}' INTRACTO.{RESET}")
+        print(f"  {GREEN}Protección activa: Dataset clínico original en '{raw_dir.relative_to(BASE_DIR)}' INTRACTO.{RESET}")
 
     if not datalake_dir.exists():
         datalake_dir.mkdir(parents=True, exist_ok=True)
-        print(f"  {GREEN}✅ Directorio Data Lake creado vacío en: {datalake_dir.relative_to(BASE_DIR)}{RESET}")
+        print(f"  {GREEN}Directorio Data Lake creado vacío en: {datalake_dir.relative_to(BASE_DIR)}{RESET}")
         return
 
     deleted_count = 0
@@ -75,11 +75,11 @@ def clean_datalake():
                 item.unlink()
                 deleted_count += 1
         except Exception as e:
-            print(f"  {RED}❌ Error eliminando {item.name}: {e}{RESET}")
+            print(f"  {RED}Error eliminando {item.name}: {e}{RESET}")
 
     # Asegurar que el directorio base exista vacío
     datalake_dir.mkdir(parents=True, exist_ok=True)
-    print(f"  {GREEN}✅ Data Lake limpio ({deleted_count} particiones/archivos eliminados).{RESET}")
+    print(f"  {GREEN}Data Lake limpio ({deleted_count} particiones/archivos eliminados).{RESET}")
 
 def clean_postgres():
     """Limpia las tablas en PostgreSQL si la base de datos está accesible"""
@@ -87,7 +87,7 @@ def clean_postgres():
     try:
         import psycopg2
     except ImportError:
-        print(f"  {YELLOW}⚠️  psycopg2 no instalado en este intérprete. Omitiendo limpieza de DB.{RESET}")
+        print(f"  {YELLOW}psycopg2 no instalado en este intérprete. Omitiendo limpieza de DB.{RESET}")
         return
 
     host = os.getenv("DB_HOST", "localhost")
@@ -113,22 +113,22 @@ def clean_postgres():
         for table in tables:
             try:
                 cur.execute(f"TRUNCATE TABLE {table} RESTART IDENTITY CASCADE;")
-                print(f"  {GREEN}✅ Tabla '{table}' truncada a 0 registros.{RESET}")
+                print(f"  {GREEN}Tabla '{table}' truncada a 0 registros.{RESET}")
             except Exception as e:
                 # Si la tabla aún no existe, no es un error crítico
-                print(f"  {CYAN}ℹ️  Tabla '{table}' no existía o no requirió truncado ({e.__class__.__name__}).{RESET}")
+                print(f"  {CYAN}Tabla '{table}' no existía o no requirió truncado ({e.__class__.__name__}).{RESET}")
 
         cur.close()
         conn.close()
     except Exception as e:
-        print(f"  {YELLOW}ℹ️  PostgreSQL no disponible en {host}:{port} ({e.__class__.__name__}).{RESET}")
+        print(f"  {YELLOW}PostgreSQL no disponible en {host}:{port} ({e.__class__.__name__}).{RESET}")
         print(f"     Si tus contenedores están detenidos, al volver a crearlos iniciarán limpios.")
 
 def clean_mlflow(clean_models=True):
     """Elimina experimentos y modelos entrenados de MLflow"""
     print(f"\n{BOLD}[3/5] Limpiando Modelos y Experimentos (MLflow)...{RESET}")
     if not clean_models:
-        print(f"  {CYAN}ℹ️  Omitido por configuración (--skip-mlflow). Modelos preservados.{RESET}")
+        print(f"  {CYAN}Omitido por configuración (--skip-mlflow). Modelos preservados.{RESET}")
         return
 
     batch_dir = BASE_DIR / "batch"
@@ -139,21 +139,21 @@ def clean_mlflow(clean_models=True):
     if mlruns_dir.exists():
         try:
             shutil.rmtree(mlruns_dir)
-            print(f"  {GREEN}✅ Directorio 'batch/mlruns/' eliminado.{RESET}")
+            print(f"  {GREEN}Directorio 'batch/mlruns/' eliminado.{RESET}")
             deleted = True
         except Exception as e:
-            print(f"  {RED}❌ Error eliminando 'batch/mlruns/': {e}{RESET}")
+            print(f"  {RED}Error eliminando 'batch/mlruns/': {e}{RESET}")
 
     if mlflow_db.exists():
         try:
             mlflow_db.unlink()
-            print(f"  {GREEN}✅ Base de datos 'batch/mlflow.db' eliminada.{RESET}")
+            print(f"  {GREEN}Base de datos 'batch/mlflow.db' eliminada.{RESET}")
             deleted = True
         except Exception as e:
-            print(f"  {RED}❌ Error eliminando 'batch/mlflow.db': {e}{RESET}")
+            print(f"  {RED}Error eliminando 'batch/mlflow.db': {e}{RESET}")
 
     if not deleted:
-        print(f"  {GREEN}✅ MLflow ya se encontraba limpio (sin modelos previos).{RESET}")
+        print(f"  {GREEN}MLflow ya se encontraba limpio (sin modelos previos).{RESET}")
 
 def clean_kafka():
     """Purga y recrea tópicos de Kafka si el broker está activo"""
@@ -177,19 +177,19 @@ def clean_kafka():
 
         if topics_found:
             admin.delete_topics(topics_found)
-            print(f"  {GREEN}✅ Tópicos eliminados para purga: {topics_found}{RESET}")
+            print(f"  {GREEN}Tópicos eliminados para purga: {topics_found}{RESET}")
             time.sleep(1) # Esperar propagación en Zookeeper/Kafka
             
             # Recrear tópicos limpios
             new_topics = [NewTopic(name=t, num_partitions=1, replication_factor=1) for t in topics_found]
             admin.create_topics(new_topics)
-            print(f"  {GREEN}✅ Tópicos recreados con offset en 0: {topics_found}{RESET}")
+            print(f"  {GREEN}Tópicos recreados con offset en 0: {topics_found}{RESET}")
         else:
-            print(f"  {CYAN}ℹ️  Los tópicos objetivo no existían actualmente en Kafka.{RESET}")
+            print(f"  {CYAN}Los tópicos objetivo no existían actualmente en Kafka.{RESET}")
 
         admin.close()
     except Exception as e:
-        print(f"  {YELLOW}ℹ️  Kafka no accesible en {broker} ({e.__class__.__name__}).{RESET}")
+        print(f"  {YELLOW}Kafka no accesible en {broker} ({e.__class__.__name__}).{RESET}")
         print(f"     Los tópicos se crearán limpios la próxima vez que inicies Kafka.")
 
 def clean_pycache():
@@ -217,7 +217,7 @@ def clean_pycache():
                 except Exception:
                     pass
 
-    print(f"  {GREEN}✅ Cachés de Python eliminados ({count} elementos limpiados).{RESET}")
+    print(f"  {GREEN}Cachés de Python eliminados ({count} elementos limpiados).{RESET}")
 
 def main():
     parser = argparse.ArgumentParser(
@@ -232,14 +232,14 @@ def main():
     print_header()
 
     if not args.yes:
-        print(f"{YELLOW}{BOLD}⚠️  ATENCIÓN:{RESET}")
+        print(f"{YELLOW}{BOLD}ATENCIÓN:{RESET}")
         print("  Esta operación eliminará:")
         print("   - Los datos generados en el Data Lake (data/datalake/)")
         print("   - Los registros de PostgreSQL (cardiac_anomalies, vitals_daily_batch)")
         if not args.skip_mlflow:
             print("   - Los modelos y corridas de MLflow (batch/mlruns, mlflow.db)")
         print("   - Los mensajes acumulados en Kafka (si está activo)\n")
-        print(f"  {GREEN}🔒 El dataset original en 'data/raw/' NO será modificado.{RESET}\n")
+        print(f"  {GREEN}El dataset original en 'data/raw/' NO será modificado.{RESET}\n")
 
         try:
             confirm = input(f"{BOLD}¿Estás seguro de que deseas limpiar el proyecto desde cero? (s/N): {RESET}").strip().lower()
@@ -259,7 +259,7 @@ def main():
     clean_pycache()
 
     print(f"\n{GREEN}{BOLD}{'=' * 65}")
-    print(" ✨ ¡PROYECTO RESTAURADO CON ÉXITO A SU ESTADO INICIAL!")
+    print(" ¡PROYECTO RESTAURADO CON ÉXITO A SU ESTADO INICIAL!")
     print(f"{'=' * 65}{RESET}")
     print("Ya puedes ejecutar el flujo completo desde cero:")
     print(" 1. docker-compose up -d (si aún no has iniciado los contenedores)")

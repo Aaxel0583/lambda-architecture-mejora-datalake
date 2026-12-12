@@ -1,4 +1,4 @@
-# 📚 Documentación Técnica: Medical IoT - Arquitectura Lambda
+# Documentación Técnica: Medical IoT - Arquitectura Lambda
 
 Bienvenido a la suite de documentación técnica del proyecto **Medical IoT: Detección de Arritmias Cardíacas en Tiempo Real y Análisis Histórico mediante Arquitectura Lambda**.
 
@@ -6,7 +6,7 @@ Este repositorio implementa una solución completa de ingeniería de datos y apr
 
 ---
 
-## 🗺️ Mapa de Navegación de la Documentación
+## Mapa de Navegación de la Documentación
 
 La documentación está organizada en 7 módulos especializados diseñados para explicar desde la teoría arquitectónica de Big Data hasta la operación y el código fuente:
 
@@ -23,7 +23,7 @@ docs/
 
 ---
 
-## 📖 Resumen Rápido de los Módulos
+## Resumen Rápido de los Módulos
 
 ### [1. Fundamentos de la Arquitectura Lambda](01_fundamentos_arquitectura_lambda.md)
 Descubre los principios teóricos propuestos por Nathan Marz, la ecuación fundamental de consulta $Query = F(\text{All Data})$, el diagrama de flujo general del sistema y la justificación técnica de por qué se eligió la arquitectura Lambda sobre la arquitectura Kappa en un contexto médico hospitalario.
@@ -48,7 +48,7 @@ Manual operativo completo: ejecución a través del Centro de Comando Gráfico (
 
 ---
 
-## 🛠️ Stack Tecnológico Integrado
+## Stack Tecnológico Integrado
 
 | Componente | Tecnología | Rol en la Arquitectura |
 | :--- | :--- | :--- |

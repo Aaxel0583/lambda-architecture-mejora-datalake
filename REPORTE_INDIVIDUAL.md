@@ -82,7 +82,7 @@ El mensaje ya trae `data["timestamp"]`, la hora del evento puesta por `sensor_si
 | Causa | Cambio | Responsabilidad afectada |
 | :--- | :--- | :--- |
 | Partición con `datetime.now()` | `partition_date()` usa `timestamp` del evento. Si falta o es inválido, usa la fecha de recepción y lo cuenta en `fallbacks` (no se descarta). | Contrato de partición del Master Dataset, que lee la Batch Layer |
-| Commit sin relación con la escritura | `enable_auto_commit=False`. `process_batch()` escribe el micro-lote y solo después llama `consumer.commit()`. | Interfaz ingestor ↔ Kafka (offsets del grupo `datalake-group`) |
+| Commit sin relación con la escritura | `enable_auto_commit=False`. `process_batch()` escribe el micro-lote y solo después llama `consumer.commit()`. | Interfaz entre el ingestor y Kafka (offsets del grupo `datalake-group`) |
 | Un `open()` por mensaje y sin `fsync` | `DataLakeWriter` agrupa por partición, escribe con un `open` por archivo, `flush` y `os.fsync` | Escritura append-only del Data Lake |
 | Al detenerse se perdía lo que estaba en memoria | `Ctrl+C` y `SIGTERM` (lo que envía `main_launcher.py` con `terminate()`) escriben y confirman lo pendiente | Ciclo de vida del proceso |
 | Ruta y grupo fijos en el código | `DATALAKE_PATH` (la misma variable que ya leía la Batch Layer), `DATALAKE_GROUP_ID`, `DATALAKE_BATCH_SIZE`, `DATALAKE_FLUSH_INTERVAL_S` | Configuración (`.env.example`) |

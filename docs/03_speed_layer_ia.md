@@ -51,7 +51,7 @@ sequenceDiagram
             Model-->>Detector: Predicción (-1: Anomalía, 1: Normal)
             Detector->>DB: INSERT INTO cardiac_anomalies (is_anomaly)
             alt is_anomaly == True
-                Detector-->>Detector: 🚨 Log de ALERTA en consola
+                Detector-->>Detector: Log de ALERTA en consola
             end
         end
     end

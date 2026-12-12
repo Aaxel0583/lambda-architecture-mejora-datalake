@@ -60,7 +60,7 @@ def load_latest_model():
             model_uri = f"models:/{model_name}/latest"
             
         model = mlflow.sklearn.load_model(model_uri)
-        print(f"✅ Modelo '{model_name}' cargado exitosamente desde MLflow ({model_uri}).")
+        print(f"Modelo '{model_name}' cargado exitosamente desde MLflow ({model_uri}).")
         return model
         
     except Exception as e:
@@ -68,12 +68,12 @@ def load_latest_model():
         try:
             fallback_uri = f"models:/{model_name}/1"
             model = mlflow.sklearn.load_model(fallback_uri)
-            print(f"✅ Modelo '{model_name}' (v1) cargado mediante fallback directo.")
+            print(f"Modelo '{model_name}' (v1) cargado mediante fallback directo.")
             return model
         except Exception:
             pass
             
-        print(f"⚠️ No se pudo cargar el modelo desde MLflow: {e}")
+        print(f"No se pudo cargar el modelo desde MLflow: {e}")
         print("Falla crítica: Asegúrate de haber ejecutado el entrenamiento primero (batch/train_model.py).")
         return None
 
@@ -103,9 +103,9 @@ class DatabaseManager:
                     );
                 """)
             conn.commit()
-            print("✅ Tabla 'cardiac_anomalies' verificada/inicializada en PostgreSQL.")
+            print("Tabla 'cardiac_anomalies' verificada/inicializada en PostgreSQL.")
         except Exception as e:
-            print(f"⚠️ Advertencia al inicializar tabla en DB: {e}")
+            print(f"Advertencia al inicializar tabla en DB: {e}")
 
     def save_anomaly(self, patient_id, timestamp, ecg_value, is_anomaly):
         try:
@@ -153,7 +153,7 @@ def run_anomaly_detector():
             auto_offset_reset='latest' # En la Speed Layer nos interesa lo más reciente
         )
     except Exception as e:
-        print(f"❌ Error conectando a Kafka: {e}")
+        print(f"Error conectando a Kafka: {e}")
         db.close()
         return
 
@@ -184,7 +184,7 @@ def run_anomaly_detector():
                 is_anomaly = bool(prediction[0] == -1)
 
                 if is_anomaly:
-                    print(f"🚨 ANOMALÍA DETECTADA | Paciente: {p_id} | Valor: {val:.4f}")
+                    print(f"ANOMALÍA DETECTADA | Paciente: {p_id} | Valor: {val:.4f}")
                 
                 # Guardamos el resultado en la Serving Layer a través de la conexión persistente
                 db.save_anomaly(p_id, ts, val, is_anomaly)

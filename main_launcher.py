@@ -92,7 +92,7 @@ class LambdaCommandCenter:
         header_frame.pack(fill="x", side="top")
         header_frame.pack_propagate(False)
 
-        title_lbl = tk.Label(header_frame, text="🏥 MEDICAL IoT: ARQUITECTURA LAMBDA", 
+        title_lbl = tk.Label(header_frame, text="MEDICAL IoT: ARQUITECTURA LAMBDA", 
                              font=self.fonts["title"], bg=self.colors["header"], fg=self.colors["accent"])
         title_lbl.pack(side="left", padx=20, pady=10)
         
@@ -117,7 +117,7 @@ class LambdaCommandCenter:
         self.infra_bar.pack(fill="x")
         self.infra_bar.pack_propagate(False)
         
-        tk.Label(self.infra_bar, text="🔌 ESTADO DE SERVICIOS (Docker Stack):", font=self.fonts["btn"], bg="#111827", fg="#94a3b8").pack(side="left", padx=(20, 10))
+        tk.Label(self.infra_bar, text="ESTADO DE SERVICIOS (Docker Stack):", font=self.fonts["btn"], bg="#111827", fg="#94a3b8").pack(side="left", padx=(20, 10))
         
         self.infra_leds = {}
         for name in self.infra_status.keys():
@@ -137,11 +137,11 @@ class LambdaCommandCenter:
         toolbar = tk.Frame(self.root, bg=self.colors["bg"], pady=8)
         toolbar.pack(fill="x", padx=20)
 
-        tk.Button(toolbar, text="🛑 DETENER TODOS LOS PROCESOS", command=self.stop_all, bg=self.colors["danger"], fg="white", font=self.fonts["btn"], relief="flat", padx=15, pady=4).pack(side="left")
+        tk.Button(toolbar, text="DETENER TODOS LOS PROCESOS", command=self.stop_all, bg=self.colors["danger"], fg="white", font=self.fonts["btn"], relief="flat", padx=15, pady=4).pack(side="left")
         
-        tk.Button(toolbar, text="🧠 MLflow Dashboard (Registro)", command=lambda: webbrowser.open("http://localhost:5001"), bg="#4f46e5", fg="white", font=self.fonts["btn"], relief="flat", padx=15, pady=4).pack(side="right", padx=5)
-        tk.Button(toolbar, text="📊 Grafana Realtime Monitor", command=lambda: webbrowser.open("http://localhost:3000"), bg="#ea580c", fg="white", font=self.fonts["btn"], relief="flat", padx=15, pady=4).pack(side="right", padx=5)
-        tk.Button(toolbar, text="🔌 Swagger API Docs", command=lambda: webbrowser.open("http://localhost:8000/docs"), bg="#059669", fg="white", font=self.fonts["btn"], relief="flat", padx=15, pady=4).pack(side="right")
+        tk.Button(toolbar, text="MLflow Dashboard (Registro)", command=lambda: webbrowser.open("http://localhost:5001"), bg="#4f46e5", fg="white", font=self.fonts["btn"], relief="flat", padx=15, pady=4).pack(side="right", padx=5)
+        tk.Button(toolbar, text="Grafana Realtime Monitor", command=lambda: webbrowser.open("http://localhost:3000"), bg="#ea580c", fg="white", font=self.fonts["btn"], relief="flat", padx=15, pady=4).pack(side="right", padx=5)
+        tk.Button(toolbar, text="Swagger API Docs", command=lambda: webbrowser.open("http://localhost:8000/docs"), bg="#059669", fg="white", font=self.fonts["btn"], relief="flat", padx=15, pady=4).pack(side="right")
 
         # ==========================================
         # PIPELINE COLUMNS (Lambda Architecture Flow)
@@ -155,10 +155,10 @@ class LambdaCommandCenter:
         # Col 2: Batch Layer
         # Col 3: Serving Layer
         columns_info = [
-            {"title": "📡 ORIGEN Y PREPARACIÓN", "desc": "Ingesta de datos y preparación de IA", "color": self.colors["success"]},
-            {"title": "⚡ SPEED LAYER (REALTIME)", "desc": "Detección inmediata en milisegundos", "color": self.colors["warning"]},
-            {"title": "🗄️ BATCH LAYER (HISTÓRICO)", "desc": "Almacén inmutable y agregación diaria", "color": self.colors["batch"]},
-            {"title": "🌐 SERVING LAYER (REST API)", "desc": "Vista unificada consolidada para consulta", "color": self.colors["serving"]}
+            {"title": "ORIGEN Y PREPARACIÓN", "desc": "Ingesta de datos y preparación de IA", "color": self.colors["success"]},
+            {"title": "SPEED LAYER (REALTIME)", "desc": "Detección inmediata en milisegundos", "color": self.colors["warning"]},
+            {"title": "BATCH LAYER (HISTÓRICO)", "desc": "Almacén inmutable y agregación diaria", "color": self.colors["batch"]},
+            {"title": "SERVING LAYER (REST API)", "desc": "Vista unificada consolidada para consulta", "color": self.colors["serving"]}
         ]
 
         self.columns = []
@@ -246,7 +246,7 @@ class LambdaCommandCenter:
         tk.Label(header, text=info["name"], font=self.fonts["subtitle"], bg=self.colors["panel"], fg=info["color"]).pack(side="left", padx=5)
 
         # Help button for student guidance
-        btn_help = tk.Button(header, text="❔", command=lambda: messagebox.showinfo(info["name"], info["desc"]), 
+        btn_help = tk.Button(header, text="?", command=lambda: messagebox.showinfo(info["name"], info["desc"]), 
                              bg=self.colors["panel"], fg="#94a3b8", relief="flat", font=self.fonts["desc"])
         btn_help.pack(side="right")
 
@@ -254,13 +254,13 @@ class LambdaCommandCenter:
         ctrl = tk.Frame(card, bg=self.colors["panel"])
         ctrl.pack(fill="x", padx=8, pady=4)
         
-        btn_start = tk.Button(ctrl, text="▶ INICIAR", command=lambda k=key: self.start_proc(k), bg="#334155", fg="white", relief="flat", font=self.fonts["btn"], width=10)
+        btn_start = tk.Button(ctrl, text="INICIAR", command=lambda k=key: self.start_proc(k), bg="#334155", fg="white", relief="flat", font=self.fonts["btn"], width=10)
         btn_start.pack(side="left", padx=2)
         
-        btn_stop = tk.Button(ctrl, text="⏹ DETENER", command=lambda k=key: self.stop_proc(k), bg="#334155", fg="white", relief="flat", font=self.fonts["btn"], width=10)
+        btn_stop = tk.Button(ctrl, text="DETENER", command=lambda k=key: self.stop_proc(k), bg="#334155", fg="white", relief="flat", font=self.fonts["btn"], width=10)
         btn_stop.pack(side="left", padx=2)
 
-        btn_clear = tk.Button(ctrl, text="🗑 LIMPIAR", command=lambda k=key: self.clear_console(k), bg="#334155", fg="#cbd5e1", relief="flat", font=self.fonts["btn"])
+        btn_clear = tk.Button(ctrl, text="LIMPIAR", command=lambda k=key: self.clear_console(k), bg="#334155", fg="#cbd5e1", relief="flat", font=self.fonts["btn"])
         btn_clear.pack(side="right", padx=2)
 
         # Output console
@@ -303,7 +303,7 @@ class LambdaCommandCenter:
                         self.counters["SENSOR"].set(self.counters["SENSOR"].get() + 100)
                 except Exception:
                     self.counters["SENSOR"].set(self.counters["SENSOR"].get() + 100)
-            if "🚨 ANOMALÍA" in text:
+            if "ANOMALÍA" in text:
                 self.counters["ANOMALIES"].set(self.counters["ANOMALIES"].get() + 1)
                 tag = "ALERT"
             if "Error" in text or "Exception" in text or "[ERR]" in text or "NoBrokersAvailable" in text:
@@ -340,7 +340,7 @@ class LambdaCommandCenter:
 
     def start_proc(self, key):
         if key in self.processes:
-            self.log(key, f"⚠️ El proceso ya está en ejecución.", "SYSTEM")
+            self.log(key, f"El proceso ya está en ejecución.", "SYSTEM")
             return
         
         # Educational hint: Warn the student if dependent services are offline
@@ -354,7 +354,7 @@ class LambdaCommandCenter:
 
         path = self.modules[key]["path"]
         if not os.path.exists(path):
-            self.log(key, f"❌ Archivo no encontrado: {path}", "ERROR")
+            self.log(key, f"Archivo no encontrado: {path}", "ERROR")
             return
 
         env = os.environ.copy()
@@ -369,14 +369,14 @@ class LambdaCommandCenter:
                                  text=True, encoding='utf-8', env=env, startupinfo=startupinfo)
             self.processes[key] = p
             self.set_led(key, True)
-            self.log(key, f"▶ INICIANDO: {self.modules[key]['name']}", "SYSTEM")
+            self.log(key, f"INICIANDO: {self.modules[key]['name']}", "SYSTEM")
 
             threading.Thread(target=self.stream_watcher, args=(p.stdout, key), daemon=True).start()
             threading.Thread(target=self.stream_watcher, args=(p.stderr, key, "[ERR] "), daemon=True).start()
             threading.Thread(target=self.wait_proc, args=(p, key), daemon=True).start()
 
         except Exception as e:
-            self.log(key, f"❌ Error al iniciar subproceso: {e}", "ERROR")
+            self.log(key, f"Error al iniciar subproceso: {e}", "ERROR")
 
     def stream_watcher(self, stream, key, prefix=""):
         for line in iter(stream.readline, ''):
@@ -389,7 +389,7 @@ class LambdaCommandCenter:
         if key in self.processes:
             del self.processes[key]
             self.set_led(key, False)
-            self.log(key, f"⏹ PROCESO FINALIZADO (Cerrado)", "SYSTEM")
+            self.log(key, f"PROCESO FINALIZADO (Cerrado)", "SYSTEM")
 
     def stop_proc(self, key):
         if key in self.processes:

@@ -16,7 +16,7 @@ MLFLOW_URI = os.getenv("MLFLOW_URI", "http://localhost:5001")
 EXPERIMENT_NAME = "Deteccion_Arritmias_ECG_V1"
 
 def train():
-    print("🧠 Iniciando entrenamiento del modelo...")
+    print("Iniciando entrenamiento del modelo...")
     
     # 1. Conectar con MLflow (que está corriendo en Docker)
     mlflow.set_tracking_uri(MLFLOW_URI)
@@ -28,7 +28,7 @@ def train():
         signal = record.p_signal[:, 0] # Usamos solo el canal 0
         print(f"   Datos cargados: {len(signal)} puntos de señal.")
     except Exception as e:
-        print(f"❌ Error cargando datos: {e}")
+        print(f"Error cargando datos: {e}")
         return
 
     # 3. Preprocesamiento: Cortar la señal en ventanas pequeñas
@@ -60,7 +60,7 @@ def train():
             artifact_path="model_ecg",
             registered_model_name="model_ecg" 
         )
-        print("✅ Modelo entrenado y registrado en MLflow como 'model_ecg'.")
+        print("Modelo entrenado y registrado en MLflow como 'model_ecg'.")
         print(f"   ID del Experimento: {mlflow.active_run().info.run_id}")
 
 if __name__ == "__main__":

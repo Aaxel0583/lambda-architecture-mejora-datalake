@@ -118,5 +118,5 @@ Para que el panel se comporte como un monitor de cuidados intensivos en tiempo r
 1. **Rango de Tiempo (Time Picker):**
    - Cambia el rango a **`Last 5 minutes`** (o `Last 1 minute` para máxima resolución de la onda QRS).
 2. **Auto-Refresco (Auto-Refresh):**
-   - Haz clic en la flecha del ícono de recarga 🔄 y selecciona **`5s`**.
+   - Haz clic en la flecha del ícono de recarga y selecciona **`5s`**.
    - Con esto, cada 5 segundos Grafana solicita los nuevos latidos detectados por la Speed Layer y los dibuja en vivo.

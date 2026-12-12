@@ -1,4 +1,4 @@
-# 🏥 Medical IoT: Arquitectura Lambda Pura
+# Medical IoT: Arquitectura Lambda Pura
 ### *Detección de Arritmias en Tiempo Real con Machine Learning*
 
 ![Python](https://img.shields.io/badge/Python-3.12-green.svg)
@@ -9,19 +9,19 @@ Este proyecto implementa una **Arquitectura Lambda** completa para la ingestión
 
 ---
 
-## 🏗️ Arquitectura del Sistema
+## Arquitectura del Sistema
 
 El flujo de datos sigue el patrón estándar de la Arquitectura Lambda para garantizar escalabilidad y tolerancia a fallos:
 
-- **📡 Fuente de Datos (Sensor):** Script en `data_sources/sensor_simulador.py` que simula un monitor Holter procesando archivos médicos `.dat` y enviando telemetría continua vía Kafka.
-- **📥 Capa de Ingesta:** Apache Kafka gestiona el flujo de alta velocidad de los datos biométricos.
-- **⚡ Speed Layer (Tiempo Real):** Inferencia en milisegundos mediante un modelo *Isolation Forest* (gestionado vía MLflow en el puerto 5001) para detección de anomalías usando una **Ventana Deslizante**.
-- **📊 Batch Layer (Data Lake & Histórico):** Almacenamiento inmutable (retención `earliest`) para el cálculo diario de la "verdad absoluta" mediante procesamiento pesado.
-- **🌐 Serving Layer:** PostgreSQL y FastAPI (`serving/query_api.py`) unifican ambas capas para exponer una vista clínica consolidada (Merge).
+- **Fuente de Datos (Sensor):** Script en `data_sources/sensor_simulador.py` que simula un monitor Holter procesando archivos médicos `.dat` y enviando telemetría continua vía Kafka.
+- **Capa de Ingesta:** Apache Kafka gestiona el flujo de alta velocidad de los datos biométricos.
+- **Speed Layer (Tiempo Real):** Inferencia en milisegundos mediante un modelo *Isolation Forest* (gestionado vía MLflow en el puerto 5001) para detección de anomalías usando una **Ventana Deslizante**.
+- **Batch Layer (Data Lake & Histórico):** Almacenamiento inmutable (retención `earliest`) para el cálculo diario de la "verdad absoluta" mediante procesamiento pesado.
+- **Serving Layer:** PostgreSQL y FastAPI (`serving/query_api.py`) unifican ambas capas para exponer una vista clínica consolidada (Merge).
 
 ---
 
-## 🛠️ Stack Tecnológico
+## Stack Tecnológico
 
 | Componente | Tecnología |
 | :--- | :--- |
@@ -35,26 +35,26 @@ El flujo de datos sigue el patrón estándar de la Arquitectura Lambda para gara
 
 ---
 
-## 📁 Estructura del Proyecto
+## Estructura del Proyecto
 
 ```text
 lambda-architecture/
-├── 📂 batch/            # Entrenamiento de IA (train_model.py), orquestador y proceso diario
-├── 📂 data/             # Datos crudos (MIT-BIH), Data Lake inmutable y persistencia BD
-├── 📂 data_sources/     # Script simulador de sensor escalable (sensor_simulador.py)
-├── 📂 serving/          # API REST para consulta de vistas unificadas (query_api.py)
-├── 📂 streaming/        # Speed Layer (anomaly_detector.py) y persistencia (raw_to_datalake.py)
-├── 📄 main_launcher.py  # GUI de Control (Command Center)
-├── 📄 docker-compose.yml # Orquestación de infraestructura (Kafka, DB, MLflow en p5001)
-├── 📄 requirements.txt  # Dependencias del proyecto (usa kafka-python-ng)
-└── 📄 .env.example      # Plantilla de variables de entorno
+├── batch/            # Entrenamiento de IA (train_model.py), orquestador y proceso diario
+├── data/             # Datos crudos (MIT-BIH), Data Lake inmutable y persistencia BD
+├── data_sources/     # Script simulador de sensor escalable (sensor_simulador.py)
+├── serving/          # API REST para consulta de vistas unificadas (query_api.py)
+├── streaming/        # Speed Layer (anomaly_detector.py) y persistencia (raw_to_datalake.py)
+├── main_launcher.py  # GUI de Control (Command Center)
+├── docker-compose.yml # Orquestación de infraestructura (Kafka, DB, MLflow en p5001)
+├── requirements.txt  # Dependencias del proyecto (usa kafka-python-ng)
+└── .env.example      # Plantilla de variables de entorno
 ```
 
 ---
 
-## ⚙️ Instalación y Configuración
+## Instalación y Configuración
 
-> **⚠️ Requisito Estricto de Python:** Se debe utilizar **Python 3.12**. Las librerías de procesamiento de señales y Machine Learning (`wfdb`, `numpy`, `scipy`, `scikit-learn`) dependen de extensiones binarias C compiladas para Python 3.12. Versiones superiores (como 3.13 o 3.14) causarán incompatibilidades binarias al importar NumPy o WFDB. Además, asegúrate de tener Docker Desktop instalado y en ejecución.
+> **Requisito Estricto de Python:** Se debe utilizar **Python 3.12**. Las librerías de procesamiento de señales y Machine Learning (`wfdb`, `numpy`, `scipy`, `scikit-learn`) dependen de extensiones binarias C compiladas para Python 3.12. Versiones superiores (como 3.13 o 3.14) causarán incompatibilidades binarias al importar NumPy o WFDB. Además, asegúrate de tener Docker Desktop instalado y en ejecución.
 
 ### 1. Variables de Entorno
 
@@ -88,7 +88,7 @@ pip install -r requirements.txt
 
 ---
 
-## 🚀 Guía de Ejecución
+## Guía de Ejecución
 
 Abre terminales separadas para ejecutar los componentes y observar el flujo de la arquitectura en acción:
 Procura siempre estar en el entorno previamente creado, de lo contrario generara conflicto
@@ -134,7 +134,7 @@ python batch/scheduler.py
 
 ---
 
-## 📊 Visualización y Consultas
+## Visualización y Consultas
 
 ### API (Serving Layer)
 
@@ -214,7 +214,7 @@ ORDER BY fecha DESC;
 
 ---
 
-## 🔧 Solución de Problemas Frecuentes
+## Solución de Problemas Frecuentes
 
 | Error | Solución |
 | :--- | :--- |
@@ -226,7 +226,7 @@ ORDER BY fecha DESC;
 
 ---
 
-## 📝 Justificación Arquitectónica
+## Justificación Arquitectónica
 
 Este proyecto se adhiere a los pilares fundamentales de la Arquitectura Lambda:
 

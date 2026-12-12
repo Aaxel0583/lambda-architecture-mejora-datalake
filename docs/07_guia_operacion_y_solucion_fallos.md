@@ -60,7 +60,7 @@ docker-compose up -d
 ```powershell
 python batch/train_model.py
 ```
-*Asegúrate de ver: `✅ Modelo entrenado y registrado en MLflow como 'model_ecg'`.*
+*Asegúrate de ver: `Modelo entrenado y registrado en MLflow como 'model_ecg'`.*
 
 ### Paso 3: Levantar la Capa de Servicio (Serving API)
 *(En una terminal nueva con el venv activado)*
