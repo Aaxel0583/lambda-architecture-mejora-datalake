@@ -36,6 +36,8 @@ El commit final de la entrega aparece al final de este documento.
 
 **Entorno:** Linux, Docker 29.9.3 con Docker Compose v5.7.1, Python 3.12.3 en entorno virtual. Infraestructura con `docker compose up -d`: Zookeeper y Kafka (confluentinc 7.4.0), PostgreSQL 15 y Grafana 10.0.0. MLflow 2.22.5 en el puerto 5001. El arranque completo (incidencias y soluciones) está en mi reporte de levantamiento.
 
+**Punto de partida:** rama `main` del repositorio base, commit `a2ca335` ("Correcion en Readme"). Cambios previos que debía conservar: la optimización de la Speed Layer y la sincronización de telemetría (`49cac82`), el script de limpieza `clean_project.py` (`7088288`), la configuración externalizada en `.env`, MLflow en el puerto 5001 y el uso de `kafka-python-ng`. La mejora no modifica ninguno de esos archivos ni comportamientos (solo se quitaron emojis de mensajes y textos).
+
 **Componente a modificar:** `streaming/raw_to_datalake.py`. Es el consumidor del grupo `datalake-group` que lee el tópico `ecg_raw` desde `earliest` y escribe `data/datalake/AAAA-MM-DD/raw_ecg.jsonl`. `batch/batch_daily_processor.py` lee ese archivo para calcular `vitals_daily_batch`, y la API la sirve en `/batch` y `/unified/{patient_id}`.
 
 **Resultado del arranque:** todo el flujo quedó operativo. El sensor transmitió unas 100 lecturas por segundo, el Data Lake las guardó con un rezago de 38 a 264 mensajes, la Speed Layer registró 47 anomalías y la API devolvió la vista unificada de `PACIENTE-100` con datos de ambas capas.
@@ -164,6 +166,104 @@ En una instalación nueva, `pip install -r requirements.txt` instaló pandas 3.1
 - mlflow 2.x no arranca con SQLAlchemy 2.1 (`ImportError: FallbackAsyncAdaptedQueuePool`). Solución: `sqlalchemy>=2.0,<2.1`.
 
 Quedó en el commit `c50dc68`.
+
+## 8. Vistas de la arquitectura (versión final)
+
+Las tres vistas describen el sistema con la mejora aplicada. Los elementos que cambiaron están marcados con **(mejora)**.
+
+### 8.1 Vista estática (componentes y relaciones)
+
+```mermaid
+flowchart LR
+    S["sensor_simulador.py<br/>Fuente de datos"] -->|"JSON patient_id, ecg_value, timestamp"| K[("Kafka<br/>tópico ecg_raw")]
+    K -->|"grupo datalake-group<br/>earliest, commit manual (mejora)"| DL["raw_to_datalake.py<br/>Ingestor del Data Lake (mejora)"]
+    DL -->|"append por fecha del evento (mejora)"| L[("Data Lake<br/>data/datalake/AAAA-MM-DD/raw_ecg.jsonl")]
+    K -->|"latest"| SP["anomaly_detector.py<br/>Speed Layer"]
+    M[("MLflow<br/>model_ecg")] -->|"carga el modelo"| SP
+    T["train_model.py"] -->|"registra el modelo"| M
+    SC["scheduler.py"] -->|"cada 60 s"| B["batch_daily_processor.py<br/>Batch Layer"]
+    B -->|"lee DATALAKE_PATH"| L
+    B -->|"vitals_daily_batch"| PG[("PostgreSQL")]
+    SP -->|"cardiac_anomalies"| PG
+    PG --> API["query_api.py<br/>Serving Layer FastAPI"]
+    PG --> G["Grafana"]
+```
+
+![Vista estática](docs/vistas/vista_estatica.png)
+
+| Elemento | Responsabilidad | ¿Cambió? |
+| :--- | :--- | :--- |
+| `raw_to_datalake.py` | Guardar el flujo crudo sin perder lecturas, en la partición del día del evento | Sí: `partition_date`, `DataLakeWriter`, `process_batch`, commit manual, `SIGTERM` |
+| Data Lake | Master Dataset inmutable (append-only) | Mismo formato y estructura. Cambia la regla para elegir la carpeta |
+| `batch_daily_processor.py`, Speed Layer, API, Grafana | Sin cambios de responsabilidad ni de interfaz | No (solo textos sin emojis) |
+
+### 8.2 Vista física (dónde se ejecuta)
+
+```mermaid
+flowchart TB
+    subgraph Host["Equipo anfitrión (Linux, Python 3.12 en venv)"]
+        P1["sensor_simulador.py"]
+        P2["raw_to_datalake.py (mejora)"]
+        P3["anomaly_detector.py"]
+        P4["scheduler.py + batch_daily_processor.py"]
+        P5["query_api.py :8000"]
+        P6["MLflow server :5001<br/>batch/mlflow.db + batch/mlruns"]
+        FS[("Disco local<br/>data/datalake con fsync por lote")]
+    end
+    subgraph Docker["Docker Compose"]
+        ZK["zookeeper"]
+        KF["kafka :9092"]
+        PGc["postgres:15 :5432"]
+        GF["grafana :3000"]
+    end
+    P1 --> KF
+    KF --> P2
+    KF --> P3
+    P2 --> FS
+    P4 --> FS
+    P3 --> PGc
+    P4 --> PGc
+    P5 --> PGc
+    GF --> PGc
+    P3 --> P6
+    ZK --- KF
+```
+
+![Vista física](docs/vistas/vista_fisica.png)
+
+El ingestor y la Batch Layer deben compartir el mismo disco porque se comunican a través de `DATALAKE_PATH`. La mejora agrega `fsync` por micro-lote en ese disco antes de confirmar el offset en Kafka.
+
+### 8.3 Vista dinámica (escenario: lectura tardía y caída del ingestor)
+
+```mermaid
+sequenceDiagram
+    participant S as Sensor
+    participant K as Kafka (ecg_raw)
+    participant I as raw_to_datalake.py (mejora)
+    participant L as Data Lake
+    participant B as Batch Layer
+    participant P as PostgreSQL
+    S->>K: lecturas con timestamp 2026-12-10T23:59:55 ... 00:00:04
+    I->>K: poll(max_records=500)
+    K-->>I: micro-lote
+    I->>I: partition_date(timestamp) agrupa 2026-12-10 / 2026-12-11
+    I->>L: append + flush + fsync por partición
+    I->>K: commit(offset) solo después de escribir
+    Note over I,K: Si el proceso muere antes del commit,<br/>Kafka reentrega el mismo lote (at-least-once)
+    B->>L: lee 2026-12-10/raw_ecg.jsonl
+    B->>P: UPSERT vitals_daily_batch (2026-12-10)
+```
+
+![Vista dinámica](docs/vistas/vista_dinamica.png)
+
+### 8.4 Correspondencia con la validación
+
+| Vista | Qué muestra | Evidencia |
+| :--- | :--- | :--- |
+| Estática | Ingestor con commit manual y partición por evento, mismas interfaces hacia la Batch Layer | Sección 4 y `git diff a2ca335 -- streaming/raw_to_datalake.py` |
+| Física | Disco compartido por `DATALAKE_PATH` y `fsync` antes del commit | Prueba de caídas con `kill -9` (sección 5.2) |
+| Dinámica | Escenario de lectura tardía y reentrega tras una caída | `m01`, `m03` y `m05` en `docs/evidencias_mejora/` |
+
 
 ---
 
